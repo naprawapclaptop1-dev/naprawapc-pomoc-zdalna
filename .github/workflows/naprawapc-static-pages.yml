@@ -1,0 +1,52 @@
+name: Naprawa PC static Pages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'latest.json'
+      - 'NaprawaPC.ico'
+      - 'NaprawaPC-Pomoc-Zdalna-*.exe'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: naprawapc-pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare existing static files (do not execute binaries)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import pathlib, json, shutil, hashlib, re
+          root=pathlib.Path('.'); dest=root/'_site'; dest.mkdir()
+          m=json.loads((root/'latest.json').read_text(encoding='utf-8'))
+          for item in (m,m['setup']):
+              n=item['file']; p=root/n
+              if not re.fullmatch(r'NaprawaPC-Pomoc-Zdalna-FIX\d{3,6}-(?:Setup-)?x64\.exe',n): raise ValueError(n)
+              if p.is_symlink() or p.stat().st_size!=item['bytes'] or hashlib.sha256(p.read_bytes()).hexdigest()!=item['sha256']: raise ValueError('Invalid release: '+n)
+          files=[root/n for n in ('index.html','latest.json','NaprawaPC.ico')]
+          files += [p for p in root.glob('*.exe') if re.fullmatch(r'NaprawaPC-Pomoc-Zdalna-FIX\d{3,6}-(?:Setup-)?x64\.exe',p.name)]
+          if any(not p.is_file() or p.is_symlink() for p in files): raise ValueError('Invalid site file')
+          total=sum(p.stat().st_size for p in files)
+          print('Site size:',total)
+          if total>950_000_000: raise ValueError('Site exceeds safety limit; move historical binaries to release storage first')
+          for p in files: shutil.copyfile(p,dest/p.name)
+          (dest/'.nojekyll').touch()
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
