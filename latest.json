@@ -1,12 +1,12 @@
 {
-  "version": "FIX031",
-  "file": "NaprawaPC-Pomoc-Zdalna-FIX031-x64.exe",
-  "sha256": "932ec6669113b6bb06a281071398005ad0f3be6308e9ea3986aa8df8ae3a58f9",
-  "bytes": 36125917,
+  "version": "FIX035",
+  "file": "NaprawaPC-Pomoc-Zdalna-FIX035-x64.exe",
+  "sha256": "10f3777c09dda45b1e8ac12a30097b156c71397cd77bdf6e1c007e0b93765c48",
+  "bytes": 36126731,
   "network": "LAN",
   "setup": {
-    "file": "NaprawaPC-Pomoc-Zdalna-FIX031-Setup-x64.exe",
-    "bytes": 37727926,
-    "sha256": "a69b1d625d44a4ce65d12639a936f8d6845e199b81d7edb55dd6efe62b686235"
+    "file": "NaprawaPC-Pomoc-Zdalna-FIX035-Setup-x64.exe",
+    "bytes": 37729176,
+    "sha256": "8c7f47dd7934d3930bda4809338a65a086b4fa21928bf5d8a4e122f753bb0404"
   }
 }

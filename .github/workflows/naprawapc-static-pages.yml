@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '.github/workflows/naprawapc-static-pages.yml'
       - 'index.html'
       - 'latest.json'
       - 'NaprawaPC.ico'
@@ -37,7 +38,7 @@ jobs:
               if not re.fullmatch(r'NaprawaPC-Pomoc-Zdalna-FIX\d{3,6}-(?:Setup-)?x64\.exe',n): raise ValueError(n)
               if p.is_symlink() or p.stat().st_size!=item['bytes'] or hashlib.sha256(p.read_bytes()).hexdigest()!=item['sha256']: raise ValueError('Invalid release: '+n)
           files=[root/n for n in ('index.html','latest.json','NaprawaPC.ico')]
-          files += [p for p in root.glob('*.exe') if re.fullmatch(r'NaprawaPC-Pomoc-Zdalna-FIX\d{3,6}-(?:Setup-)?x64\.exe',p.name)]
+          files += [root / m['file'], root / m['setup']['file']]
           if any(not p.is_file() or p.is_symlink() for p in files): raise ValueError('Invalid site file')
           total=sum(p.stat().st_size for p in files)
           print('Site size:',total)
